@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: fastapi-movies-api
+    name: fastapi-movies-api-quevedo
     runtime: python
     plan: free
     rootDir: backend
@@ -17,7 +17,7 @@ services:
         value: "*"
 
   - type: web
-    name: fastapi-movies-frontend
+    name: fastapi-movies-frontend-quevedo
     runtime: static
     rootDir: frontend
     buildCommand: ""
