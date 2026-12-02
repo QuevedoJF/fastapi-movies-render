@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CineAPI · Cliente FastAPI + JWT</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">▶</span>
+      <div>
+        <h1>CineAPI</h1>
+        <p>Cliente web para la API de películas (FastAPI · JWT · SQLAlchemy)</p>
+      </div>
+    </div>
+    <form id="apiForm" class="api-url" autocomplete="off">
+      <label for="apiUrl">URL de la API</label>
+      <div class="api-url-row">
+        <input id="apiUrl" type="url" required spellcheck="false">
+        <button type="submit" class="btn btn-ghost">Guardar</button>
+        <button type="button" id="pingBtn" class="btn btn-ghost">Probar</button>
+      </div>
+      <div class="api-links">
+        <span id="apiStatus" class="dot dot-idle">Sin comprobar</span>
+        <a id="docsLink" href="#" target="_blank" rel="noopener">Abrir /docs ↗</a>
+      </div>
+    </form>
+  </header>
+
+  <main class="layout">
+    <aside class="side">
+      <!-- Sesión -->
+      <section class="card" id="loginCard">
+        <h2>Iniciar sesión</h2>
+        <p class="muted">Obtén un token JWT con <code>POST /login</code>.</p>
+        <form id="loginForm">
+          <label>Correo
+            <input id="email" type="email" value="admin@gmail.com" required>
+          </label>
+          <label>Contraseña
+            <input id="password" type="password" value="admin" required>
+          </label>
+          <button class="btn btn-primary btn-block" type="submit">Entrar</button>
+        </form>
+      </section>
+
+      <section class="card hidden" id="sessionCard">
+        <div class="session-head">
+          <h2>Sesión activa</h2>
+          <span class="pill pill-ok">JWT</span>
+        </div>
+        <p class="session-user" id="sessionUser"></p>
+        <p class="muted small">Token (Authorization: Bearer …)</p>
+        <code class="token" id="tokenPreview"></code>
+        <p class="muted small" id="tokenExp"></p>
+        <button class="btn btn-ghost btn-block" id="logoutBtn" type="button">Cerrar sesión</button>
+      </section>
+
+      <!-- Formulario de película -->
+      <section class="card">
+        <div class="session-head">
+          <h2 id="formTitle">Nueva película</h2>
+          <span class="pill" id="formMode">POST</span>
+        </div>
+        <form id="movieForm" novalidate>
+          <input type="hidden" id="movieId">
+          <label>Título <span class="hint">5–60</span>
+            <input id="title" minlength="5" maxlength="60" required>
+          </label>
+          <label>Sinopsis <span class="hint">15–60</span>
+            <textarea id="overview" minlength="15" maxlength="60" rows="2" required></textarea>
+          </label>
+          <div class="grid-3">
+            <label>Año
+              <input id="year" type="number" value="2024" required>
+            </label>
+            <label>Rating
+              <input id="rating" type="number" min="1" max="10" step="0.1" value="8" required>
+            </label>
+            <label>Categoría
+              <input id="category" minlength="3" maxlength="15" required>
+            </label>
+          </div>
+          <div class="row">
+            <button class="btn btn-primary" type="submit" id="saveBtn">Crear película</button>
+            <button class="btn btn-ghost hidden" type="button" id="cancelEdit">Cancelar</button>
+          </div>
+        </form>
+      </section>
+    </aside>
+
+    <section class="content">
+      <section class="card">
+        <div class="toolbar">
+          <button class="btn btn-primary" id="listBtn" type="button">Listar todas</button>
+          <form id="idForm" class="inline">
+            <input id="searchId" type="number" min="1" placeholder="ID" aria-label="Buscar por ID" required>
+            <button class="btn btn-ghost" type="submit">Buscar por ID</button>
+          </form>
+          <form id="catForm" class="inline">
+            <input id="searchCat" minlength="3" maxlength="15" placeholder="Categoría" aria-label="Filtrar por categoría" required>
+            <button class="btn btn-ghost" type="submit">Filtrar</button>
+          </form>
+        </div>
+        <div class="results-head">
+          <h2 id="resultsTitle">Películas</h2>
+          <span class="muted small" id="resultsCount"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Título</th><th>Sinopsis</th><th>Año</th><th>Rating</th><th>Categoría</th><th class="right">Acciones</th></tr>
+            </thead>
+            <tbody id="moviesBody">
+              <tr><td colspan="7" class="empty">Inicia sesión y pulsa «Listar todas».</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card console">
+        <div class="results-head">
+          <h2>Última petición</h2>
+          <span id="lastStatus" class="pill">—</span>
+        </div>
+        <p class="req" id="lastReq">Aún no se ha enviado ninguna petición.</p>
+        <pre id="lastBody">{}</pre>
+      </section>
+    </section>
+  </main>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
